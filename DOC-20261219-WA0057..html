@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>College Enquiry Desk</title>
+<meta name="claude:search" content="A college enquiry chatbot with sample data. Ask about courses, fees, admissions, hostel, placements or contacts by typing or tapping a topic.">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f7;--card:#fff;--ink:#14213d;--head:#1d3a6e;--accent:#f2b705;--line:#cbd5e3;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0f1726;--card:#1b263b;--ink:#e8eef8;--head:#243b66;--line:#34445f;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0f1726;--card:#1b263b;--ink:#e8eef8;--head:#243b66;--line:#34445f;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;display:flex;flex-direction:column;max-width:640px;margin:auto}
+header{background:var(--head);color:#fff;padding:14px 16px;border-bottom:5px solid var(--accent)}
+h1{font-size:1.25rem;margin:0}
+header p{margin:0;font-size:.85rem}
+#log{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:10px}
+.m{max-width:85%;padding:10px 14px;border-radius:14px;white-space:pre-line;background:var(--card);align-self:flex-start;border-bottom-left-radius:3px}
+.u{align-self:flex-end;background:var(--accent);color:#14213d;border-radius:14px 14px 3px 14px}
+#chips{display:flex;gap:8px;overflow-x:auto;padding:8px 16px}
+button,input{font:inherit;border-radius:20px;border:1px solid var(--line);padding:8px 14px;background:var(--card);color:var(--ink)}
+button{cursor:pointer;white-space:nowrap}
+form{display:flex;gap:8px;padding:8px 16px 14px}
+input{flex:1;min-width:0}
+</style>
+</head>
+<body>
+<header><h1>College Enquiry Desk</h1><p>Greenfield College (sample information)</p></header>
+<div id="log" aria-live="polite"></div>
+<div id="chips"></div>
+<form id="f"><input id="q" placeholder="Type your question" aria-label="Your question" autocomplete="off"><button>Send</button></form>
+<script>
+// Edit this list with your college’s real details.
+const topics=[
+["Courses",/course|program|branch|b\.?tech|bca|bba|b\.?com|mba|degree/,"We offer:\nB.Tech (CSE, ECE, Mechanical, Civil), 4 years\nBCA, BBA and B.Com, 3 years\nMBA, 2 years"],
+["Fees",/fee|cost|tuition|price/,"Annual tuition:\nB.Tech: ₹1,20,000\nBCA / BBA: ₹70,000\nB.Com: ₹45,000\nMBA: ₹1,50,000"],
+["Admissions",/admi|apply|application|eligib|document|deadline|last date/,"Apply online or at the admissions office by 30 June.\nUG: 10+2 pass with at least 50%. MBA: a degree plus an entrance score.\nBring mark sheets, ID proof, transfer certificate and photos."],
+["Scholarships",/scholar|concession|waiver/,"Students scoring above 90% in 10+2 get 25% off tuition. Need-based aid is also available."],
+["Hostel",/hostel|accommodation|room|mess/,"Separate hostels for men and women. ₹80,000 a year, including meals and Wi-Fi."],
+["Placements",/placement|job|recruit|package|salary|intern/,"The placement cell runs training and campus drives from the fifth semester. Ask the cell for this year’s figures."],
+["Facilities",/facilit|library|lab|sport|bus|transport|canteen/,"Library, computer and engineering labs, sports ground, canteen and college buses."],
+["Contact",/contact|phone|email|address|visit|timing|hours|where/,"Admissions office, Monday to Saturday, 9 am to 5 pm.\nPhone: +91 00000 00000\nEmail: admissions@example.edu"]
+];
+const $=id=>document.getElementById(id);
+function say(text,user){const d=document.createElement("div");d.className="m"+(user?" u":"");d.textContent=text;$("log").append(d);$("log").scrollTop=$("log").scrollHeight}
+function reply(q){
+  const t=q.toLowerCase(),hits=topics.filter(x=>x[1].test(t));
+  if(hits.length)return hits.map(x=>x[2]).join("\n\n");
+  if(/\b(hi|hello|hey|namaste)\b/.test(t))return "Hello! What would you like to know?";
+  if(/thank|bye/.test(t))return "You’re welcome. Good luck with your application!";
+  return "I don’t have an answer for that. Try a topic below, or email admissions@example.edu.";
+}
+function ask(q){say(q,true);say(reply(q))}
+topics.forEach(x=>{const b=document.createElement("button");b.textContent=x[0];b.onclick=()=>ask(x[0]);$("chips").append(b)});
+$("f").onsubmit=e=>{e.preventDefault();const q=$("q").value.trim();if(q){ask(q);$("q").value=""}};
+say("Hello! I can answer questions about admissions, courses, fees, hostel and more.");
+</script>
+</body>
+</html>
